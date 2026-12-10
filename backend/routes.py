@@ -366,9 +366,6 @@ def delete_period(
     require_password_if_configured(db, (payload.password if payload else None))
     period = _get_period_or_404(db, period_id)
     try:
-        # Explicitly remove associated records for clarity; FK cascades also protect integrity.
-        db.query(PayableRecord).filter(PayableRecord.period_id == period.id).delete(synchronize_session=False)
-        db.query(Participant).filter(Participant.period_id == period.id).delete(synchronize_session=False)
         db.delete(period)
         db.commit()
     except Exception:

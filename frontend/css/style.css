@@ -2495,8 +2495,11 @@ img, svg, canvas { max-width: 100%; }
   border-right: 1px solid #e6eeea;
   background: #f9fcfb;
   min-width: 0;
+  min-height: 0;
+  max-height: min(70vh, 640px);
   display: flex;
   flex-direction: column;
+  overflow: hidden;
 }
 .notes-list-head {
   padding: 14px 16px;
@@ -2505,15 +2508,26 @@ img, svg, canvas { max-width: 100%; }
 }
 .notes-list-label { font-size: 12px; font-weight: 800; color: #5f746d; text-transform: uppercase; letter-spacing: 0.05em; }
 .notes-list-count { min-width: 22px; height: 22px; padding: 0 7px; border-radius: 999px; background: #e8f5f0; color: #1f7f60; font-size: 11px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; }
-.notes-list { padding: 10px; overflow-y: auto; min-height: 0; flex: 1; }
+.notes-list { padding: 10px; max-height: 100%; overflow-y: auto; overscroll-behavior: contain; min-height: 0; flex: 1; }
 .notes-empty { padding: 18px 12px; font-size: 13px; color: #72857e; text-align: center; }
 .note-list-item {
-  width: 100%; text-align: left; border: 1px solid transparent; background: transparent;
-  border-radius: 12px; padding: 12px 12px; margin-bottom: 6px; cursor: pointer;
+  width: 100%; display: flex; align-items: flex-start; gap: 4px;
+  border: 1px solid transparent; background: transparent; border-radius: 12px;
+  padding: 4px; margin-bottom: 6px;
   transition: background var(--transition), border-color var(--transition);
 }
 .note-list-item:hover { background: #f0f8f5; border-color: #dcebe5; }
 .note-list-item.is-active { background: #eaf6f1; border-color: #cfe3d8; }
+.note-list-select {
+  flex: 1; min-width: 0; width: 100%; border: 0; border-radius: 8px;
+  background: transparent; padding: 8px; text-align: left; cursor: pointer;
+}
+.note-list-delete {
+  flex: 0 0 32px; width: 32px; height: 32px; display: inline-flex;
+  align-items: center; justify-content: center; border: 1px solid transparent;
+  border-radius: 8px; background: transparent; color: #c45858; cursor: pointer;
+}
+.note-list-delete:hover { background: #fff4f4; color: #b84545; }
 .note-list-title { display: block; font-size: 14px; font-weight: 700; color: #26463b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .note-list-snippet { display: block; margin-top: 4px; font-size: 12px; color: #6f827b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .note-list-meta { display: block; margin-top: 6px; font-size: 11px; color: #8a9a94; }
@@ -2557,7 +2571,8 @@ img, svg, canvas { max-width: 100%; }
 }
 @media (max-width: 720px) {
   .notes-panel-body { grid-template-columns: 1fr; min-height: 0; max-height: min(72vh, 720px); }
-  .notes-list-pane { border-right: 0; border-bottom: 1px solid #e6eeea; max-height: 180px; }
+  .notes-list-pane { border-right: 0; border-bottom: 1px solid #e6eeea; max-height: 180px; min-height: 0; overflow: hidden; }
+  .notes-list { max-height: 100%; }
   .notes-editor-pane { padding: 14px; }
   .notes-editor-top { flex-direction: column; align-items: stretch; }
   .notes-save-status { margin-top: 0; }
@@ -2660,22 +2675,20 @@ img, svg, canvas { max-width: 100%; }
   .remaining-eggs-value { font-size: 24px; }
 }
 
-/* Password settings */
+/* Password settings / view password */
 .header-pill-stack {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 8px;
+  gap: 10px;
 }
-.password-settings-btn-header {
+.password-actions-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
   margin-left: 2px;
-  padding: 7px 12px;
-  font-size: 12px;
 }
-@media (max-width: 900px) {
-  .header-pill-stack { align-items: flex-start; }
-}
-
 .password-settings-btn {
   appearance: none;
   border: 1px solid #d6e7df;
@@ -2686,10 +2699,13 @@ img, svg, canvas { max-width: 100%; }
   font: inherit;
   font-size: 13px;
   font-weight: 800;
+  line-height: 1;
+  min-height: 36px;
   display: inline-flex;
   align-items: center;
   gap: 8px;
   cursor: pointer;
+  white-space: nowrap;
   box-shadow: 0 4px 10px rgba(31, 95, 74, 0.05);
   transition: background-color .16s ease, border-color .16s ease, transform .16s ease, box-shadow .16s ease;
 }
@@ -2700,10 +2716,11 @@ img, svg, canvas { max-width: 100%; }
   box-shadow: 0 8px 18px rgba(31, 95, 74, 0.08);
 }
 .password-settings-btn:focus-visible { outline: 2px solid rgba(31,143,106,0.35); outline-offset: 2px; }
-.password-settings-icon { display:inline-flex; align-items:center; justify-content:center; color:#1f8f6a; }
+.password-settings-btn-header { padding: 7px 12px; font-size: 12px; min-height: 34px; }
+.password-settings-icon { display:inline-flex; align-items:center; justify-content:center; color:#1f8f6a; flex: 0 0 auto; }
 .password-settings-note { margin: 0; font-size: 13px; color: #6a7f77; line-height: 1.5; }
 
-.password-settings-modal, .password-verify-modal { max-width: 560px; }
+.password-settings-modal, .password-verify-modal, .password-view-modal { max-width: 560px; }
 .password-modal-icon { background: #edf8f3; color: #1f8f6a; border: 1px solid #d7ebe2; }
 .password-form { display: grid; gap: 12px; margin-top: 6px; text-align: left; }
 .password-form .field { margin: 0; }
@@ -2719,9 +2736,50 @@ img, svg, canvas { max-width: 100%; }
   text-align: left;
 }
 .password-verify-field { text-align: left; margin-top: 4px; }
+.password-input-wrap { position: relative; display: block; }
+.password-input-wrap .input { padding-right: 44px; }
+.password-eye-btn {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 30px;
+  height: 30px;
+  border: 0;
+  background: transparent;
+  color: #6a827a;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+}
+.password-eye-btn:hover { color: #1f7a5c; background: #f2f8f5; }
+.password-eye-btn:focus-visible { outline: 2px solid rgba(31,143,106,0.35); outline-offset: 1px; }
+
+.password-reveal-box {
+  margin-top: 10px;
+  padding: 12px;
+  border: 1px solid #dceee7;
+  border-radius: 14px;
+  background: #f7fcfa;
+  text-align: left;
+}
+.password-reveal-label { margin: 0 0 8px; font-size: 12px; font-weight: 800; color: #4f6f64; text-transform: uppercase; letter-spacing: .03em; }
+.password-reveal-row { display: grid; grid-template-columns: minmax(0,1fr) auto auto; gap: 8px; align-items: center; }
+.password-reveal-input { min-width: 0; background: #fff; }
+.password-reveal-toggle { min-width: 64px; }
+
 #passwordVerifyModal { z-index: 1210; }
 #passwordSettingsModal { z-index: 1210; }
+#passwordViewModal { z-index: 1210; }
+@media (max-width: 900px) {
+  .header-pill-stack { align-items: flex-start; }
+}
 @media (max-width: 700px) {
-  .hero-password-row { align-items: flex-start; gap: 8px; }
+  .password-actions-row { gap: 8px; }
   .password-settings-note { width: 100%; }
+  .password-reveal-row { grid-template-columns: 1fr 1fr; }
+  .password-reveal-input { grid-column: 1 / -1; }
 }

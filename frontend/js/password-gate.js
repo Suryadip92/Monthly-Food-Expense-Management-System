@@ -32,6 +32,7 @@
     m.setAttribute('aria-hidden', 'true');
     const err = getError(); if (err) err.textContent = '';
     const inp = getInput(); if (inp) { inp.value=''; inp.classList.remove('input-error'); }
+    resetEyeToggles(m);
     pendingOnVerified = null;
     if (!document.querySelector('.modal-overlay.is-open')) document.body.classList.remove('modal-open');
   }
@@ -70,6 +71,7 @@
     const err = getError(); if (err) err.textContent='';
     const inp = getInput(); if (inp) { inp.value=''; inp.classList.remove('input-error'); }
     pendingOnVerified = onVerified;
+    resetEyeToggles(getModal());
     openModal();
     setTimeout(() => { try { getInput()?.focus(); } catch(_){} }, 30);
   }
@@ -77,7 +79,7 @@
   function validateInput() {
     const inp = getInput();
     const err = getError();
-    const val = (inp?.value || '').trim();
+    const val = inp?.value || '';
     if (!val) { if (err) err.textContent='Password is required.'; inp?.classList.add('input-error'); return null; }
     if (!PASSWORD_RE.test(val)) { if (err) err.textContent='Password must use only English letters and numbers (max 6).'; inp?.classList.add('input-error'); return null; }
     if (err) err.textContent='';
@@ -105,7 +107,41 @@
     }
   }
 
+  const EYE_OPEN = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2 12s3.5-5 10-5 10 5 10 5-3.5 5-10 5-10-5-10-5Z" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="12" r="2.7" stroke="currentColor" stroke-width="1.7"/></svg>';
+  const EYE_OFF = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 3l18 18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M10.58 6.15A11.5 11.5 0 0 1 12 6c6.5 0 10 6 10 6a15.66 15.66 0 0 1-3.87 4.13M9.13 9.13A3 3 0 0 0 12 15a2.94 2.94 0 0 0 2.12-.88M6.61 6.61A15.42 15.42 0 0 0 2 12s3.5 6 10 6a11.63 11.63 0 0 0 5.39-1.39" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>';
+  function syncEyeButton(btn, input) {
+    if (!btn || !input) return;
+    const showing = input.type === 'text';
+    btn.innerHTML = showing ? EYE_OFF : EYE_OPEN;
+    btn.setAttribute('aria-label', showing ? 'Hide password' : 'Show password');
+    btn.setAttribute('aria-pressed', showing ? 'true' : 'false');
+    btn.title = showing ? 'Hide password' : 'Show password';
+  }
+  function bindEyeToggles(root=document) {
+    root.querySelectorAll('[data-toggle-password]').forEach(btn => {
+      if (btn.dataset.eyeBound === '1') return;
+      btn.dataset.eyeBound = '1';
+      const input = document.getElementById(btn.getAttribute('data-toggle-password'));
+      if (!input) return;
+      syncEyeButton(btn, input);
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        input.type = input.type === 'password' ? 'text' : 'password';
+        syncEyeButton(btn, input);
+        try { input.focus({ preventScroll: true }); const len = input.value.length; input.setSelectionRange(len, len); } catch(_) {}
+      });
+    });
+  }
+  function resetEyeToggles(scope) {
+    (scope || document).querySelectorAll('[data-toggle-password]').forEach(btn => {
+      const input = document.getElementById(btn.getAttribute('data-toggle-password'));
+      if (input) input.type = 'password';
+      syncEyeButton(btn, input);
+    });
+  }
+
   function bind() {
+    bindEyeToggles(document);
     const modal = getModal();
     if (!modal) return;
     $('btnCancelPasswordVerify')?.addEventListener('click', closeModal);

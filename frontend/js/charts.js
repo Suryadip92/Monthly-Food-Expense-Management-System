@@ -14,6 +14,7 @@
 
   let barChart = null;
   let pieChart = null;
+  let lastRenderedSnapshot = null;
 
   function colorFor(index) {
     return palette[index % palette.length];
@@ -264,8 +265,12 @@
   function render(records) {
     // Sort by nickname for stable display
     const sorted = [...(records || [])].sort((a, b) => a.nickname.localeCompare(b.nickname));
+    const snapshot = JSON.stringify(sorted);
+    if (snapshot === lastRenderedSnapshot) return;
+
     renderBar(sorted);
     renderPie(sorted);
+    lastRenderedSnapshot = snapshot;
   }
 
   function destroy() {
@@ -273,6 +278,7 @@
     destroyIfExists(pieChart);
     barChart = null;
     pieChart = null;
+    lastRenderedSnapshot = null;
   }
 
   window.FoodLedgerCharts = { render, destroy };

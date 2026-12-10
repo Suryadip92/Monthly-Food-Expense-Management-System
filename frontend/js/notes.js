@@ -32,7 +32,6 @@
   let lastSavedFingerprint = '';
   let isCreating = false;
   let deleteTargetId = null;
-  let pendingDeletePassword = null;
   let createPromise = null; // tracks in-flight optimistic create
 
   function escapeHtml(str) {
@@ -112,11 +111,16 @@
       const preview = (n.content || '').trim().replace(/\s+/g, ' ');
       const snippet = preview ? preview.slice(0, 48) + (preview.length > 48 ? '?' : '') : 'No content yet';
       return `
-        <button type="button" class="note-list-item${active}" data-note-id="${escapeHtml(String(n.id))}">
-          <span class="note-list-title">${escapeHtml(title)}</span>
-          <span class="note-list-snippet">${escapeHtml(snippet)}</span>
-          <span class="note-list-meta">${escapeHtml(isTempId(n.id) ? 'New note' : fmtTime(n.updated_at || n.created_at))}</span>
-        </button>`;
+        <div class="note-list-item${active}">
+          <button type="button" class="note-list-select" data-note-id="${escapeHtml(String(n.id))}" aria-label="Open note ${escapeHtml(title)}">
+            <span class="note-list-title">${escapeHtml(title)}</span>
+            <span class="note-list-snippet">${escapeHtml(snippet)}</span>
+            <span class="note-list-meta">${escapeHtml(isTempId(n.id) ? 'New note' : fmtTime(n.updated_at || n.created_at))}</span>
+          </button>
+          <button type="button" class="note-list-delete" data-delete-note-id="${escapeHtml(String(n.id))}" aria-label="Delete note ${escapeHtml(title)}" title="Delete note">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h16M10 11v6m4-6v6M5 7l1 14h12l1-14M9 7V4h6v3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>`;
     }).join('');
 
     els.list.querySelectorAll('[data-note-id]').forEach(btn => {
@@ -125,6 +129,13 @@
         const id = /^\d+$/.test(raw) ? Number(raw) : raw;
         if (!id || id === activeId) return;
         await openNote(id);
+      });
+    });
+    els.list.querySelectorAll('[data-delete-note-id]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const raw = btn.getAttribute('data-delete-note-id');
+        const id = /^\d+$/.test(raw) ? Number(raw) : raw;
+        await requestDeleteConfirm(id);
       });
     });
   }
@@ -421,8 +432,8 @@
     }
   }
 
-  function openDeleteConfirm() {
-    const note = getActiveNote();
+  function openDeleteConfirm(noteId = activeId) {
+    const note = notes.find(n => n.id === noteId);
     if (!note) return;
     deleteTargetId = note.id;
     els.confirmMsg.textContent = `Are you sure you want to delete "${(note.title || 'Untitled').trim() || 'Untitled'}"? This action cannot be undone.`;
@@ -432,36 +443,19 @@
     document.body.classList.add('modal-open');
   }
 
-  async function requestDeleteConfirm() {
-    const note = getActiveNote();
+  async function requestDeleteConfirm(noteId = activeId) {
+    const note = notes.find(n => n.id === noteId);
     if (!note) return;
     // Temp (unsaved) notes are local-only; keep existing behavior.
     if (isTempId(note.id)) {
-      pendingDeletePassword = null;
-      openDeleteConfirm();
+      openDeleteConfirm(note.id);
       return;
     }
-    const gate = window.FoodLedgerPasswordGate;
-    if (gate && typeof gate.requestDeletePassword === 'function') {
-      try {
-        await gate.requestDeletePassword(async (password) => {
-          pendingDeletePassword = password || null;
-          openDeleteConfirm();
-        });
-        return;
-      } catch (err) {
-        console.error(err);
-        showToast(err.message || 'Could not verify password.', 'error');
-        return;
-      }
-    }
-    pendingDeletePassword = null;
-    openDeleteConfirm();
+    openDeleteConfirm(note.id);
   }
 
   function closeDeleteConfirm() {
     deleteTargetId = null;
-    pendingDeletePassword = null;
     els.confirmModal.classList.remove('is-open');
     els.confirmModal.setAttribute('aria-hidden', 'true');
     // keep body locked only if another modal is open (history modal uses same class)
@@ -478,7 +472,7 @@
         // Not persisted yet; just remove locally.
         notes = notes.filter(n => n.id !== id);
       } else {
-        await api.deleteNote(id, pendingDeletePassword);
+        await api.deleteNote(id);
         notes = notes.filter(n => n.id !== id);
       }
       if (activeId === id) {
@@ -500,7 +494,10 @@
       }
       showToast('Note deleted.', 'success');
       // Background sync (no blocking)
-      refreshNotes(activeId || null).catch(() => {});
+      refreshNotes(activeId || null).catch((err) => {
+        console.error(err);
+        showToast('Note deleted, but the shared notes list could not be refreshed.', 'error');
+      });
     } catch (err) {
       console.error(err);
       showToast(err.message || 'Could not delete note.', 'error');
@@ -574,7 +571,7 @@
     });
     els.closeBtn.addEventListener('click', closeNotesWindow);
     els.addBtn.addEventListener('click', createNote);
-    els.deleteBtn.addEventListener('click', requestDeleteConfirm);
+    els.deleteBtn.addEventListener('click', () => requestDeleteConfirm());
 
     els.title.addEventListener('input', () => {
       if (!activeId) return;

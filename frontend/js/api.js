@@ -14,8 +14,8 @@
 
     // Served by FastAPI (same origin) or any http origin that also hosts /api.
     if (protocol === "http:" || protocol === "https:") {
-      // Common FastAPI dev port / same-origin deployment.
-      if (port === "8000" || port === "" || port === "80" || port === "443") {
+      // Supported FastAPI dev ports / same-origin deployment.
+      if (port === "8000" || port === "8001" || port === "" || port === "80" || port === "443") {
         return origin + "/api";
       }
       // For other dev servers (e.g. Live Server 5500), assume backend on 8000.
@@ -143,6 +143,13 @@
       });
     },
 
+    viewGlobalPassword(payload) {
+      return request("/global-password/view", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      });
+    },
+
     deletePeriod(periodId, password) {
       return request(`/periods/${encodeURIComponent(periodId)}`, {
         method: "DELETE",
@@ -229,10 +236,9 @@
         body: JSON.stringify(payload),
       });
     },
-    deleteNote(noteId, password) {
+    deleteNote(noteId) {
       return request(`/notes/${encodeURIComponent(noteId)}`, {
         method: "DELETE",
-        body: JSON.stringify(password ? { password } : {}),
       });
     },
   };

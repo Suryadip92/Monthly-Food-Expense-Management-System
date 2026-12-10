@@ -305,13 +305,19 @@
     }).join("");
   }
 
+  function renderChartsIfVisible() {
+    if ($("panel-current").classList.contains("is-active")) {
+      charts.render(payables);
+    }
+  }
+
   function renderAll() {
     renderPeriodSummary();
     renderNicknameOptions();
     renderCurrentUser();
     renderHistory();
     renderParticipantsInfo();
-    charts.render(payables);
+    renderChartsIfVisible();
   }
   // ---------- Data loading ----------
   async function loadPeriod(periodId) {
@@ -330,7 +336,7 @@
     renderCurrentUser();
     renderHistory();
     renderParticipantsInfo();
-    charts.render(payables);
+    renderChartsIfVisible();
   }
 
   // ---------- Actions ----------
@@ -371,7 +377,7 @@
       renderCurrentUser();
       renderHistory();
       renderParticipantsInfo();
-      charts.render(payables);
+      renderChartsIfVisible();
 
       showResultModal(result);
       showToast("Calculation saved successfully.", "success");
@@ -431,8 +437,10 @@
       panel.classList.toggle("is-active", panel.id === panelId);
     });
 
-    // refresh data when switching to certain panels
-    if (panelId === "panel-history") {
+    // Refresh charts only once their panel is visible; Chart.js cannot measure hidden canvases.
+    if (panelId === "panel-current") {
+      renderChartsIfVisible();
+    } else if (panelId === "panel-history") {
       refreshPayablesAndRender().catch((e) => console.error(e));
     } else if (panelId === "panel-participants") {
       refreshPayablesAndRender().catch((e) => console.error(e));

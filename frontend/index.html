@@ -54,12 +54,20 @@
             <span class="pill-dot"></span>
             Monthly expense, settled fairly
           </span>
-          <button type="button" class="password-settings-btn password-settings-btn-header" id="btnOpenPasswordSettings" aria-haspopup="dialog" aria-controls="passwordSettingsModal">
-            <span class="password-settings-icon" aria-hidden="true">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M7 10V8a5 5 0 0 1 10 0v2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><rect x="4.5" y="10" width="15" height="10.5" rx="2.5" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="15.25" r="1" fill="currentColor"/></svg>
-            </span>
-            <span id="passwordSettingsBtnLabel">Set Password</span>
-          </button>
+          <div class="password-actions-row" aria-label="Password options">
+            <button type="button" class="password-settings-btn password-settings-btn-header" id="btnOpenPasswordSettings" aria-haspopup="dialog" aria-controls="passwordSettingsModal">
+              <span class="password-settings-icon" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M7 10V8a5 5 0 0 1 10 0v2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><rect x="4.5" y="10" width="15" height="10.5" rx="2.5" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="15.25" r="1" fill="currentColor"/></svg>
+              </span>
+              <span id="passwordSettingsBtnLabel">Set Password</span>
+            </button>
+            <button type="button" class="password-settings-btn password-settings-btn-header password-view-btn" id="btnOpenViewPassword" aria-haspopup="dialog" aria-controls="passwordViewModal">
+              <span class="password-settings-icon" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M2 12s3.5-5 10-5 10 5 10 5-3.5 5-10 5-10-5-10-5Z" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="12" r="2.7" stroke="currentColor" stroke-width="1.7"/></svg>
+              </span>
+              <span>View Password</span>
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -430,7 +438,12 @@
       <form id="passwordSettingsForm" class="password-form" novalidate>
         <div class="field hidden" id="passwordPrevWrap">
           <label class="label" for="passwordPrevInput">Previous password <span class="req">*</span></label>
-          <input class="input" id="passwordPrevInput" type="password" maxlength="6" autocomplete="off" placeholder="Enter previous password" />
+          <div class="password-input-wrap">
+            <input class="input" id="passwordPrevInput" type="password" maxlength="6" autocomplete="off" placeholder="Enter previous password" />
+            <button type="button" class="password-eye-btn" data-toggle-password="passwordPrevInput" aria-label="Show password" aria-pressed="false">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2 12s3.5-5 10-5 10 5 10 5-3.5 5-10 5-10-5-10-5Z" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="12" r="2.7" stroke="currentColor" stroke-width="1.7"/></svg>
+            </button>
+          </div>
           <p class="field-error" id="err-passwordPrev" aria-live="polite"></p>
         </div>
         <div class="field">
@@ -440,13 +453,23 @@
         </div>
         <div class="field">
           <label class="label" for="passwordNewInput" id="passwordNewLabel">Password <span class="req">*</span></label>
-          <input class="input" id="passwordNewInput" type="password" maxlength="6" autocomplete="off" placeholder="Max 6 characters" />
+          <div class="password-input-wrap">
+            <input class="input" id="passwordNewInput" type="password" maxlength="6" autocomplete="off" placeholder="Max 6 characters" />
+            <button type="button" class="password-eye-btn" data-toggle-password="passwordNewInput" aria-label="Show password" aria-pressed="false">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2 12s3.5-5 10-5 10 5 10 5-3.5 5-10 5-10-5-10-5Z" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="12" r="2.7" stroke="currentColor" stroke-width="1.7"/></svg>
+            </button>
+          </div>
           <p class="field-hint">Only English letters and numbers. Max 6 characters. No spaces or special characters.</p>
           <p class="field-error" id="err-passwordNew" aria-live="polite"></p>
         </div>
         <div class="field">
           <label class="label" for="passwordConfirmInput" id="passwordConfirmLabel">Confirm password <span class="req">*</span></label>
-          <input class="input" id="passwordConfirmInput" type="password" maxlength="6" autocomplete="off" placeholder="Re-enter password" />
+          <div class="password-input-wrap">
+            <input class="input" id="passwordConfirmInput" type="password" maxlength="6" autocomplete="off" placeholder="Re-enter password" />
+            <button type="button" class="password-eye-btn" data-toggle-password="passwordConfirmInput" aria-label="Show password" aria-pressed="false">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2 12s3.5-5 10-5 10 5 10 5-3.5 5-10 5-10-5-10-5Z" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="12" r="2.7" stroke="currentColor" stroke-width="1.7"/></svg>
+            </button>
+          </div>
           <p class="field-error" id="err-passwordConfirm" aria-live="polite"></p>
         </div>
         <p class="form-error-general" id="passwordSettingsGeneralError" aria-live="polite"></p>
@@ -457,6 +480,44 @@
           </button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- View Password modal -->
+  <div class="modal-overlay" id="passwordViewModal" aria-hidden="true">
+    <div class="modal modal-confirm password-view-modal" role="dialog" aria-modal="true" aria-labelledby="passwordViewTitle">
+      <div class="confirm-icon password-modal-icon" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M2 12s3.5-5 10-5 10 5 10 5-3.5 5-10 5-10-5-10-5Z" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="12" r="2.7" stroke="currentColor" stroke-width="1.7"/></svg>
+      </div>
+      <p class="modal-eyebrow">Global password</p>
+      <h2 class="modal-title modal-title-sm" id="passwordViewTitle">View Password</h2>
+      <p class="modal-message" id="passwordViewMessage">Enter the exact owner name to view the saved global password.</p>
+
+      <div class="password-form" id="passwordViewFormWrap">
+        <div class="field">
+          <label class="label" for="passwordViewNameInput">Name <span class="req">*</span></label>
+          <input class="input" id="passwordViewNameInput" type="text" maxlength="80" placeholder="Enter owner name" autocomplete="off" />
+          <p class="field-error" id="err-passwordViewName" aria-live="polite"></p>
+        </div>
+        <p class="form-error-general" id="passwordViewGeneralError" aria-live="polite"></p>
+      </div>
+
+      <div class="password-reveal-box hidden" id="passwordRevealBox" aria-live="polite">
+        <p class="password-reveal-label">Saved global password</p>
+        <div class="password-reveal-row">
+          <input class="input password-reveal-input" id="passwordRevealValue" type="password" readonly value="" />
+          <button type="button" class="btn btn-ghost btn-sm password-reveal-toggle" id="btnToggleRevealPassword">Show</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btnCopyRevealPassword">Copy</button>
+        </div>
+        <p class="field-hint" id="passwordRevealHint">Password is case-sensitive.</p>
+      </div>
+
+      <div class="confirm-actions">
+        <button type="button" class="btn btn-ghost" id="btnCancelPasswordView">Cancel</button>
+        <button type="button" class="btn btn-primary" id="btnSubmitPasswordView">
+          <span class="btn-label">View Password</span>
+        </button>
+      </div>
     </div>
   </div>
 
@@ -471,7 +532,12 @@
       <p class="modal-message" id="passwordVerifyMessage">Enter the global password to continue with deletion.</p>
       <div class="field password-verify-field">
         <label class="label" for="passwordVerifyInput">Password <span class="req">*</span></label>
-        <input class="input" id="passwordVerifyInput" type="password" maxlength="6" autocomplete="off" placeholder="Enter password" />
+        <div class="password-input-wrap">
+          <input class="input" id="passwordVerifyInput" type="password" maxlength="6" autocomplete="off" placeholder="Enter password" />
+          <button type="button" class="password-eye-btn" data-toggle-password="passwordVerifyInput" aria-label="Show password" aria-pressed="false">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2 12s3.5-5 10-5 10 5 10 5-3.5 5-10 5-10-5-10-5Z" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="12" r="2.7" stroke="currentColor" stroke-width="1.7"/></svg>
+          </button>
+        </div>
         <p class="field-error" id="passwordVerifyError" aria-live="polite"></p>
       </div>
       <div class="confirm-actions">

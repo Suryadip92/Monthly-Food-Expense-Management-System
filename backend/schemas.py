@@ -349,5 +349,21 @@ class PasswordVerifyRequest(BaseModel):
     password: str = Field(..., min_length=1, max_length=6)
 
 
+class ViewPasswordRequest(BaseModel):
+    owner_name: str = Field(..., min_length=1, max_length=80)
+
+    @field_validator("owner_name")
+    @classmethod
+    def clean_owner_name(cls, v: str) -> str:
+        if not v.strip():
+            raise ValueError("Name is required")
+        return v
+
+
+class ViewPasswordResponse(BaseModel):
+    owner_name: str
+    password: str
+
+
 class DeleteHistoryRequest(BaseModel):
     password: Optional[str] = Field(default=None, max_length=6)

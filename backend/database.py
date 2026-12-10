@@ -34,7 +34,8 @@ def _build_database_url() -> str:
             "Database configuration missing. Set DATABASE_URL or DB_PASSWORD in the environment/.env file."
         )
 
-    # Defaults for Supabase direct connection. Can be overridden if needed.
+    # Direct Supabase connections can be IPv6-only; set DATABASE_URL to the
+    # Session Pooler URI when the local network cannot reach IPv6.
     host = os.getenv("DB_HOST", "db.pqmgxwujkijhlhhvesln.supabase.co")
     port = os.getenv("DB_PORT", "5432")
     name = os.getenv("DB_NAME", "postgres")
@@ -53,6 +54,7 @@ DATABASE_URL = _build_database_url()
 # Pool settings are conservative for Supabase; pool_pre_ping avoids stale connections.
 engine = create_engine(
     DATABASE_URL,
+    connect_args={"connect_timeout": 10},
     pool_pre_ping=True,
     pool_size=5,
     max_overflow=5,

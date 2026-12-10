@@ -288,7 +288,7 @@
 
   function renderResults(period) {
     const rows = (period.participants || []);
-    $("eggPricePerEgg").textContent = period.price_per_egg != null ? `?${money(period.price_per_egg)}` : '-';
+    $("eggPricePerEgg").textContent = period.price_per_egg != null ? `\u20B9${money(period.price_per_egg)}` : '-';
     $("eggSummaryTotal").textContent = period.total_eggs != null ? String(period.total_eggs) : '-';
     $("eggSummaryConsumed").textContent = period.consumed_eggs != null ? String(period.consumed_eggs) : String(rows.reduce((s,p)=>s+Number(p.eggs_consumed||0),0));
     $("eggSummaryRemaining").textContent = period.remaining_eggs != null ? String(period.remaining_eggs) : '-';
@@ -300,7 +300,7 @@
       <tr>
         <td data-label="Nickname"><div class="name-cell"><span class="name-avatar">${escapeHtml((p.nickname || '?').trim()[0].toUpperCase())}</span><span class="name-text">${escapeHtml(p.nickname)}</span></div></td>
         <td data-label="Eggs consumed">${Number(p.eggs_consumed || 0)}</td>
-        <td data-label="Payable (?)">${p.payable_amount != null ? `?${money(p.payable_amount)}` : '<span class="muted">Not calculated</span>'}</td>
+        <td data-label="Payable (\u20B9)">${p.payable_amount != null ? `\u20B9${money(p.payable_amount)}` : '<span class="muted">Not calculated</span>'}</td>
       </tr>
     `).join('');
   }
