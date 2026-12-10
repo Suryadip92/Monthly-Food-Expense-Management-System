@@ -305,7 +305,7 @@
       end: currentPeriod.end_date
     }));
 
-    window.location.href = `/calculator.html?period_id=${encodeURIComponent(currentPeriod.id)}&nickname=${encodeURIComponent(nickname)}`;
+    window.location.href = `/calculator?period_id=${encodeURIComponent(currentPeriod.id)}&nickname=${encodeURIComponent(nickname)}`;
   }
   // ---------- Setup panel (new period) ----------
   function hideSetupPanel() {
@@ -795,9 +795,9 @@
       // Preselect the first participant for convenience (the creator)
       if (period.participants && period.participants.length > 0) {
         sessionStorage.setItem("foodledger_nickname", period.participants[0].nickname);
-        window.location.href = `/calculator.html?period_id=${encodeURIComponent(period.id)}&nickname=${encodeURIComponent(period.participants[0].nickname)}`;
+        window.location.href = `/calculator?period_id=${encodeURIComponent(period.id)}&nickname=${encodeURIComponent(period.participants[0].nickname)}`;
       } else {
-        window.location.href = `/calculator.html?period_id=${encodeURIComponent(period.id)}`;
+        window.location.href = `/calculator?period_id=${encodeURIComponent(period.id)}`;
       }
     } catch (err) {
       console.error(err);
@@ -1139,7 +1139,7 @@
     // Clear nickname so calculator asks/selects appropriately (do not guess wrong user).
     sessionStorage.removeItem("foodledger_nickname");
     sessionStorage.setItem("foodledger_period_range", JSON.stringify({ start: item.start_date, end: item.end_date }));
-    window.location.href = `/calculator.html?period_id=${encodeURIComponent(item.id)}`;
+    window.location.href = `/calculator?period_id=${encodeURIComponent(item.id)}`;
   }
 
   function wireHistoryModal() {

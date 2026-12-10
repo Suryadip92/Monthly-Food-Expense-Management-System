@@ -95,6 +95,7 @@ if FRONTEND_DIR.exists():
     def serve_index() -> FileResponse:
         return FileResponse(FRONTEND_DIR / "index.html")
 
+    @app.get("/calculator", include_in_schema=False)
     @app.get("/calculator.html", include_in_schema=False)
     def serve_calculator() -> FileResponse:
         return FileResponse(FRONTEND_DIR / "calculator.html")
