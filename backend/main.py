@@ -8,7 +8,7 @@ from pathlib import Path
 from dotenv import load_dotenv
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
 # Load .env from project root or backend folder (whichever is present).
@@ -17,7 +17,8 @@ load_dotenv(ROOT / ".env")
 load_dotenv(Path(__file__).resolve().parent / ".env")
 
 from .database import Base, engine  # noqa: E402
-from .routes import router  # noqa: E402
+from .routes import health_response, router  # noqa: E402
+from .egg_routes import router as egg_router  # noqa: E402
 
 app = FastAPI(
     title="FoodLedger API",
@@ -46,6 +47,13 @@ app.add_middleware(
 )
 
 app.include_router(router)
+app.include_router(egg_router)
+
+
+@app.get("/health", include_in_schema=False)
+def health_check():
+    """Application + database health check."""
+    return health_response()
 
 
 def _ensure_schema_updates() -> None:
@@ -53,6 +61,8 @@ def _ensure_schema_updates() -> None:
 
     create_all() does not add new columns to existing tables, so we ensure
     the optional period_name column exists for History Management.
+    Also ensure Egg Management tables have RLS enabled (same security posture
+    as existing tables: RLS on, no permissive policies, no FORCE RLS).
     """
     from sqlalchemy import text
 
@@ -62,6 +72,9 @@ def _ensure_schema_updates() -> None:
                 "ALTER TABLE periods ADD COLUMN IF NOT EXISTS period_name VARCHAR(120)"
             )
         )
+        # Egg tables may be created by create_all(); enforce RLS idempotently.
+        conn.execute(text("ALTER TABLE IF EXISTS public.egg_periods ENABLE ROW LEVEL SECURITY"))
+        conn.execute(text("ALTER TABLE IF EXISTS public.egg_participants ENABLE ROW LEVEL SECURITY"))
 
 
 @app.on_event("startup")
@@ -85,3 +98,11 @@ if FRONTEND_DIR.exists():
     @app.get("/calculator.html", include_in_schema=False)
     def serve_calculator() -> FileResponse:
         return FileResponse(FRONTEND_DIR / "calculator.html")
+
+    @app.get("/eggs", include_in_schema=False)
+    def serve_eggs() -> FileResponse:
+        return FileResponse(FRONTEND_DIR / "eggs.html")
+
+    @app.get("/eggs.html", include_in_schema=False)
+    def serve_eggs_legacy() -> RedirectResponse:
+        return RedirectResponse(url="/eggs", status_code=307)

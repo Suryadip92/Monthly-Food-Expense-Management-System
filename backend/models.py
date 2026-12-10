@@ -94,3 +94,58 @@ class PayableRecord(Base):
 
     period: Mapped[Period] = relationship(back_populates="payable_records")
     participant: Mapped[Participant] = relationship(back_populates="payable_record")
+
+
+class EggPeriod(Base):
+    __tablename__ = "egg_periods"
+    __table_args__ = (
+        CheckConstraint("total_eggs > 0", name="ck_egg_period_total_positive"),
+        CheckConstraint("total_egg_price >= 0", name="ck_egg_period_price_nonneg"),
+        CheckConstraint("remaining_eggs >= 0", name="ck_egg_period_remaining_nonneg"),
+        CheckConstraint("remaining_eggs <= total_eggs", name="ck_egg_period_remaining_le_total"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    period_name: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    starting_date: Mapped[date] = mapped_column(Date, nullable=False, index=True)
+    total_egg_price: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)
+    total_eggs: Mapped[int] = mapped_column(Integer, nullable=False)
+    remaining_eggs: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False
+    )
+
+    participants: Mapped[list["EggParticipant"]] = relationship(
+        "EggParticipant",
+        back_populates="period",
+        cascade="all, delete-orphan",
+        order_by="EggParticipant.id",
+    )
+
+
+class EggParticipant(Base):
+    __tablename__ = "egg_participants"
+    __table_args__ = (
+        UniqueConstraint("period_id", "nickname", name="uq_egg_participant_period_nickname"),
+        CheckConstraint("eggs_consumed >= 0", name="ck_egg_participant_consumed_nonneg"),
+        CheckConstraint("payable_amount >= 0", name="ck_egg_participant_payable_nonneg"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    period_id: Mapped[int] = mapped_column(
+        ForeignKey("egg_periods.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    nickname: Mapped[str] = mapped_column(String(60), nullable=False)
+    eggs_consumed: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    payable_amount: Mapped[Decimal | None] = mapped_column(Numeric(12, 2), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False
+    )
+
+    period: Mapped[EggPeriod] = relationship("EggPeriod", back_populates="participants")

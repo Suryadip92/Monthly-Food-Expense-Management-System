@@ -7,7 +7,8 @@ from decimal import Decimal
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlalchemy import func, select
+from fastapi.responses import JSONResponse
+from sqlalchemy import func, select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, joinedload
 
@@ -21,7 +22,7 @@ from .calculations import (
     present_display,
     total_days,
 )
-from .database import get_db
+from .database import engine, get_db
 from .models import Participant, PayableRecord, Period
 from .schemas import (
     CalculateRequest,
@@ -126,9 +127,40 @@ def _find_participant_in_period(period: Period, nickname: str) -> Optional[Parti
 
 # ---------- endpoints ----------
 
+def _health_payload(*, healthy: bool) -> dict:
+    if healthy:
+        return {
+            "status": "healthy",
+            "application": "FoodLedger",
+            "database": "connected",
+            "message": "Application is running successfully.",
+        }
+    return {
+        "status": "unhealthy",
+        "application": "FoodLedger",
+        "database": "disconnected",
+        "message": "Database connection failed.",
+    }
+
+
+def _check_database_connection() -> bool:
+    try:
+        with engine.connect() as conn:
+            conn.execute(text("SELECT 1"))
+        return True
+    except Exception:
+        return False
+
+
+def health_response() -> JSONResponse:
+    healthy = _check_database_connection()
+    return JSONResponse(status_code=200 if healthy else 503, content=_health_payload(healthy=healthy))
+
+
 @router.get("/health")
-def health() -> dict:
-    return {"status": "ok"}
+def health():
+    """Backward-compatible API health endpoint (/api/health)."""
+    return health_response()
 
 
 @router.post("/periods", response_model=PeriodOut, status_code=201)

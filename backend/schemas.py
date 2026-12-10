@@ -168,3 +168,104 @@ class CalculateResponse(BaseModel):
 
 class MessageResponse(BaseModel):
     message: str
+
+
+# ---------- Egg Management ----------
+
+class EggParticipantInput(BaseModel):
+    nickname: str = Field(..., min_length=1, max_length=60)
+    eggs_consumed: int = Field(..., ge=0)
+
+    @field_validator("nickname")
+    @classmethod
+    def clean_nickname(cls, v: str) -> str:
+        name = v.strip()
+        if not name:
+            raise ValueError("Nickname is required")
+        return name
+
+
+class EggPeriodSaveRequest(BaseModel):
+    period_name: Optional[str] = Field(default=None, max_length=120)
+    starting_date: date
+    total_egg_price: Decimal = Field(..., ge=0)
+    total_eggs: int = Field(..., gt=0)
+    participants: list[EggParticipantInput] = Field(default_factory=list)
+
+    @field_validator("period_name")
+    @classmethod
+    def clean_period_name(cls, v: Optional[str]) -> Optional[str]:
+        if v is None:
+            return None
+        name = v.strip()
+        return name or None
+
+    @field_validator("total_egg_price")
+    @classmethod
+    def money_2dp(cls, v: Decimal) -> Decimal:
+        return _money(v)
+
+
+class EggParticipantOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    period_id: int
+    nickname: str
+    eggs_consumed: int
+    payable_amount: Optional[Decimal] = None
+    created_at: datetime
+    updated_at: datetime
+
+
+class EggPeriodOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    period_name: Optional[str] = None
+    starting_date: date
+    total_egg_price: Decimal
+    total_eggs: int
+    remaining_eggs: int
+    price_per_egg: Decimal
+    consumed_eggs: int
+    created_at: datetime
+    updated_at: datetime
+    participants: list[EggParticipantOut] = []
+
+
+class EggPeriodSummaryOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    period_name: Optional[str] = None
+    starting_date: date
+    total_egg_price: Decimal
+    total_eggs: int
+    remaining_eggs: int
+    created_at: datetime
+    updated_at: datetime
+    participant_count: int
+    consumed_eggs: int
+
+
+class EggRenameRequest(BaseModel):
+    period_name: str = Field(..., min_length=1, max_length=120)
+
+    @field_validator("period_name")
+    @classmethod
+    def clean_name(cls, v: str) -> str:
+        name = v.strip()
+        if not name:
+            raise ValueError("History name cannot be empty")
+        return name
+
+
+class EggCalculateResponse(BaseModel):
+    period_id: int
+    total_egg_price: Decimal
+    total_eggs: int
+    price_per_egg: Decimal
+    remaining_eggs: int
+    consumed_eggs: int
+    participants: list[EggParticipantOut]

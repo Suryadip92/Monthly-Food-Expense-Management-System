@@ -146,6 +146,42 @@
     listHistory(periodId) {
       return request(`/periods/${encodeURIComponent(periodId)}/history`);
     },
+
+    // ---------- Egg Management ----------
+    listEggPeriods() {
+      return request("/egg-periods");
+    },
+    getEggPeriod(periodId) {
+      return request(`/egg-periods/${encodeURIComponent(periodId)}`);
+    },
+    createEggPeriod(payload) {
+      return request("/egg-periods", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      });
+    },
+    updateEggPeriod(periodId, payload) {
+      return request(`/egg-periods/${encodeURIComponent(periodId)}`, {
+        method: "PUT",
+        body: JSON.stringify(payload),
+      });
+    },
+    renameEggPeriod(periodId, periodName) {
+      return request(`/egg-periods/${encodeURIComponent(periodId)}`, {
+        method: "PATCH",
+        body: JSON.stringify({ period_name: periodName }),
+      });
+    },
+    deleteEggPeriod(periodId) {
+      return request(`/egg-periods/${encodeURIComponent(periodId)}`, {
+        method: "DELETE",
+      });
+    },
+    calculateEggPeriod(periodId) {
+      return request(`/egg-periods/${encodeURIComponent(periodId)}/calculate`, {
+        method: "POST",
+      });
+    },
   };
 
   window.FoodLedgerApi = api;
