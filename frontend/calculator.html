@@ -1,0 +1,445 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="FoodLedger calculator dashboard - calculate your fair share of monthly food expenses." />
+  <title>FoodLedger — Calculator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
+</head>
+<body class="page-dashboard">
+  <div class="app-bg">
+    <div class="bg-orb orb-a"></div>
+    <div class="bg-orb orb-b"></div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-top">
+        <a class="brand brand-sidebar" href="/" aria-label="FoodLedger home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 3C7.58172 3 4 6.58172 4 11C4 14.3894 6.10909 17.2824 9.1 18.45V21H14.9V18.45C17.8909 17.2824 20 14.3894 20 11C20 6.58172 16.4183 3 12 3Z" fill="url(#lg2)" fill-opacity="0.18" stroke="url(#lg2)" stroke-width="1.5"/>
+              <path d="M9 11.5L11 13.5L15.5 9" stroke="#1F8F6A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              <defs>
+                <linearGradient id="lg2" x1="4" y1="3" x2="20" y2="21" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#34B38A"/>
+                  <stop offset="1" stop-color="#1F8F6A"/>
+                </linearGradient>
+              </defs>
+            </svg>
+          </span>
+          <span class="brand-name">Food<span class="brand-accent">Ledger</span></span>
+        </a>
+        <button class="sidebar-close" id="btnSidebarClose" aria-label="Close menu">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Sidebar navigation">
+        <p class="nav-section-label">Workspace</p>
+        <button class="nav-item is-active" data-panel="panel-current">
+          <span class="nav-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M4 4H10V10H4V4Z" stroke="currentColor" stroke-width="1.6"/><path d="M14 4H20V10H14V4Z" stroke="currentColor" stroke-width="1.6"/><path d="M4 14H10V20H4V14Z" stroke="currentColor" stroke-width="1.6"/><path d="M14 14H20V20H14V14Z" stroke="currentColor" stroke-width="1.6"/></svg></span>
+          <span class="nav-label">Current period</span>
+        </button>
+        <button class="nav-item" data-panel="panel-history">
+          <span class="nav-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 8V12L14.5 14.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M3.5 12C3.5 7.30558 7.30558 3.5 12 3.5C16.6944 3.5 20.5 7.30558 20.5 12C20.5 16.6944 16.6944 20.5 12 20.5C9.23858 20.5 6.78942 19.1794 5.25 17.125" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M3.5 16.5V12H8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="nav-label">Calculation history</span>
+        </button>
+        <button class="nav-item" data-panel="panel-periods">
+          <span class="nav-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M8 2V5M16 2V5M3 9H21M5 4H19C20.1046 4 21 4.89543 21 6V19C21 20.1046 20.1046 21 19 21H5C3.89543 21 3 20.1046 3 19V6C3 4.89543 3.89543 4 5 4Z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span>
+          <span class="nav-label">Previous periods</span>
+        </button>
+        <button class="nav-item" data-panel="panel-participants">
+          <span class="nav-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M17 20V18C17 16.3431 15.6569 15 14 15H6C4.34315 15 3 16.3431 3 18V20" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M10 11C12.2091 11 14 9.20914 14 7C14 4.79086 12.2091 3 10 3C7.79086 3 6 4.79086 6 7C6 9.20914 7.79086 11 10 11Z" stroke="currentColor" stroke-width="1.6"/><path d="M21 20V18C21 16.7 20.2 15.6 19 15.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M16 3.1C17.2 3.6 18 4.8 18 6.2C18 7.6 17.2 8.8 16 9.3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span>
+          <span class="nav-label">Participant info</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-foot">
+        <a class="btn btn-ghost btn-block btn-sm" href="/">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5V19M5 12H19" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <span>New / join period</span>
+        </a>
+        <p class="sidebar-foot-note">Shared period data is read-only when joining.</p>
+      </div>
+    </aside>
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Main -->
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="mobile-menu-btn" id="btnSidebarOpen" aria-label="Open menu">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M4 7H20M4 12H20M4 17H20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          </button>
+          <div class="topbar-title-wrap">
+            <p class="topbar-breadcrumb">Dashboard</p>
+            <h1 class="topbar-title">Expense calculator</h1>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <div class="topbar-period" id="topbarPeriod">
+            <span class="topbar-period-label">Period</span>
+            <span class="topbar-period-value" id="topbarPeriodValue">Loading...</span>
+          </div>
+          <div class="user-chip" id="userChip">
+            <span class="user-avatar" id="userAvatar">?</span>
+            <span class="user-name" id="userName">Guest</span>
+          </div>
+        </div>
+      </header>
+
+      <main class="content">
+
+        <!-- PANEL: Current period / calculator -->
+        <div class="panel is-active" id="panel-current">
+          <section class="summary-grid" id="summaryGrid">
+            <div class="summary-card">
+              <div class="summary-icon icon-green" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M8 2V5M16 2V5M3 9H21M5 4H19C20.1046 4 21 4.89543 21 6V19C21 20.1046 20.1046 21 19 21H5C3.89543 21 3 20.1046 3 19V6C3 4.89543 3.89543 4 5 4Z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></div>
+              <div class="summary-body">
+                <p class="summary-label">Date range</p>
+                <p class="summary-value" id="sumDateRange">—</p>
+                <p class="summary-meta" id="sumTotalDays">—</p>
+              </div>
+            </div>
+            <div class="summary-card">
+              <div class="summary-icon icon-blue" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M17 20V18C17 16.3431 15.6569 15 14 15H6C4.34315 15 3 16.3431 3 18V20" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M10 11C12.2091 11 14 9.20914 14 7C14 4.79086 12.2091 3 10 3C7.79086 3 6 4.79086 6 7C6 9.20914 7.79086 11 10 11Z" stroke="currentColor" stroke-width="1.6"/></svg></div>
+              <div class="summary-body">
+                <p class="summary-label">Participants</p>
+                <p class="summary-value" id="sumParticipants">—</p>
+                <p class="summary-meta" id="sumCalculated">—</p>
+              </div>
+            </div>
+            <div class="summary-card">
+              <div class="summary-icon icon-amber" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 2V22M17 5H9.5C8.57174 5 7.6815 5.36875 7.02513 6.02513C6.36875 6.6815 6 7.57174 6 8.5C6 9.42826 6.36875 10.3185 7.02513 10.9749C7.6815 11.6313 8.57174 12 9.5 12H14.5C15.4283 12 16.3185 12.3687 16.9749 13.0251C17.6313 13.6815 18 14.5717 18 15.5C18 16.4283 17.6313 17.3185 16.9749 17.9749C16.3185 18.6313 15.4283 19 14.5 19H6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></div>
+              <div class="summary-body">
+                <p class="summary-label">Kaku's total expense</p>
+                <p class="summary-value" id="sumKaku">—</p>
+                <p class="summary-meta">Shared for this period</p>
+              </div>
+            </div>
+            <div class="summary-card">
+              <div class="summary-icon icon-rose" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M9 14L15 8M9.5 8.5H9.51M14.5 13.5H14.51M21 12C21 16.9706 16.9706 21 12 21C7.02944 21 3 16.9706 3 12C3 7.02944 7.02944 3 12 3C16.9706 3 21 7.02944 21 12Z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></div>
+              <div class="summary-body">
+                <p class="summary-label">Total already spent</p>
+                <p class="summary-value" id="sumAlreadySpent">—</p>
+                <p class="summary-meta" id="sumTotalExpense">—</p>
+              </div>
+            </div>
+          </section>
+
+          <div class="dashboard-grid">
+            <!-- Calculator card -->
+            <section class="card calc-card">
+              <div class="card-header">
+                <div>
+                  <p class="card-kicker">Your calculation</p>
+                  <h2 class="card-title">Calculate your payable</h2>
+                  <p class="card-subtitle">Your period details are loaded from the saved record. Pick your nickname and calculate.</p>
+                </div>
+              </div>
+              <div class="card-body">
+                <form id="calcForm" class="form-block" novalidate>
+                  <div class="form-grid form-grid-2">
+                    <div class="field">
+                      <label class="label" for="calcNickname">Your nickname <span class="req">*</span></label>
+                      <div class="select-wrap">
+                        <select class="input input-select" id="calcNickname" name="calcNickname">
+                          <option value="">Select your nickname</option>
+                        </select>
+                      </div>
+                      <p class="field-error" id="err-calcNickname" aria-live="polite"></p>
+                    </div>
+                    <div class="field">
+                      <label class="label">Total days (period)</label>
+                      <div class="readonly-pill" id="calcTotalDays">—</div>
+                    </div>
+                  </div>
+
+                  <div class="form-grid form-grid-2">
+                    <div class="field">
+                      <label class="label">Your present</label>
+                      <div class="readonly-pill readonly-pill-accent" id="calcPresent">—</div>
+                      <p class="field-hint">Loaded from the saved period data.</p>
+                    </div>
+                    <div class="field">
+                      <label class="label">Your already spent (₹)</label>
+                      <div class="readonly-pill" id="calcSpent">—</div>
+                      <p class="field-hint">Loaded from the saved period data.</p>
+                    </div>
+                  </div>
+
+                  <div class="form-grid form-grid-2">
+                    <div class="field">
+                      <label class="label">Kaku's total expense (₹)</label>
+                      <div class="readonly-pill" id="calcKaku">—</div>
+                    </div>
+                    <div class="field">
+                      <label class="label">Your status</label>
+                      <div class="readonly-pill" id="calcStatusPill">
+                        <span class="muted">Select your nickname</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="info-note">
+                    <span class="info-note-icon" aria-hidden="true">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6"/><path d="M12 7V12L14.5 14.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                    </span>
+                    <p class="info-note-text">The calculation uses the exact server-side formula based on saved database values. Submitting again updates your record (no duplicates).</p>
+                  </div>
+
+                  <p class="form-error-general" id="err-calcGeneral" aria-live="polite"></p>
+
+                  <div class="form-actions">
+                    <button type="submit" class="btn btn-primary" id="btnCalculate">
+                      <span class="btn-label">Calculate &amp; save</span>
+                      <svg class="btn-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12H19M19 12L13 6M19 12L13 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </section>
+
+            <!-- Quick breakdown card -->
+            <section class="card breakdown-card">
+              <div class="card-header card-header-compact">
+                <div>
+                  <p class="card-kicker">Breakdown</p>
+                  <h2 class="card-title card-title-sm">How it's calculated</h2>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="breakdown-list" id="breakdownList">
+                  <div class="breakdown-row">
+                    <span class="breakdown-label">Total already spent (all)</span>
+                    <span class="breakdown-value" id="bdTotalSpent">—</span>
+                  </div>
+                  <div class="breakdown-row">
+                    <span class="breakdown-label">Kaku's total expense</span>
+                    <span class="breakdown-value" id="bdKaku">—</span>
+                  </div>
+                  <div class="breakdown-row breakdown-row-total">
+                    <span class="breakdown-label">Total expense</span>
+                    <span class="breakdown-value" id="bdTotalExpense">—</span>
+                  </div>
+                  <div class="breakdown-divider"></div>
+                  <div class="breakdown-row">
+                    <span class="breakdown-label">Total present (all)</span>
+                    <span class="breakdown-value" id="bdTotalPresent">—</span>
+                  </div>
+                  <div class="breakdown-row">
+                    <span class="breakdown-label">Your present</span>
+                    <span class="breakdown-value" id="bdYourPresent">—</span>
+                  </div>
+                  <div class="breakdown-row">
+                    <span class="breakdown-label">Your share</span>
+                    <span class="breakdown-value" id="bdYourShare">—</span>
+                  </div>
+                  <div class="breakdown-row">
+                    <span class="breakdown-label">Minus your already spent</span>
+                    <span class="breakdown-value" id="bdYourSpent">—</span>
+                  </div>
+                  <div class="breakdown-divider"></div>
+                  <div class="breakdown-row breakdown-row-result">
+                    <span class="breakdown-label">Your final payable</span>
+                    <span class="breakdown-value" id="bdFinal">—</span>
+                  </div>
+                </div>
+                <p class="breakdown-footnote" id="breakdownFootnote">Calculate to see your personalized breakdown. Amounts are reconciled so totals match Kaku's expense exactly.</p>
+              </div>
+            </section>
+          </div>
+
+          <!-- Charts -->
+          <section class="charts-section">
+            <div class="section-head section-head-row">
+              <div>
+                <p class="card-kicker">Live overview</p>
+                <h2 class="card-title">Who pays how much</h2>
+                <p class="card-subtitle">Charts show only participants who have submitted their calculation for this period.</p>
+              </div>
+              <button type="button" class="btn btn-ghost btn-sm" id="btnRefreshCharts" title="Refresh charts">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 7V12H15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 17V12H9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 12C20 14.5 18.8 16.8 16.8 18.2C14.8 19.6 12.2 20 9.8 19.3C7.4 18.6 5.5 16.8 4.6 14.5M4 12C4 9.5 5.2 7.2 7.2 5.8C9.2 4.4 11.8 4 14.2 4.7C16.6 5.4 18.5 7.2 19.4 9.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                <span>Refresh</span>
+              </button>
+            </div>
+
+            <div class="charts-grid">
+              <div class="card chart-card">
+                <div class="card-header card-header-compact">
+                  <div>
+                    <h3 class="card-title card-title-sm">Final payable by participant</h3>
+                    <p class="card-subtitle">Bar chart (₹)</p>
+                  </div>
+                </div>
+                <div class="card-body">
+                  <div class="chart-wrap">
+                    <canvas id="barChart" aria-label="Bar chart of final payable amounts by participant" role="img"></canvas>
+                  </div>
+                  <div class="chart-empty hidden" id="barEmpty">
+                    <div class="empty-icon" aria-hidden="true">📊</div>
+                    <p class="empty-title">No calculations yet</p>
+                    <p class="empty-text">Once participants calculate and save, their payable amounts will appear here.</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card chart-card">
+                <div class="card-header card-header-compact">
+                  <div>
+                    <h3 class="card-title card-title-sm">Payable share distribution</h3>
+                    <p class="card-subtitle">Doughnut chart (positive payables)</p>
+                  </div>
+                </div>
+                <div class="card-body">
+                  <div class="chart-wrap chart-wrap-doughnut">
+                    <canvas id="pieChart" aria-label="Doughnut chart of payable share distribution" role="img"></canvas>
+                  </div>
+                  <div class="chart-empty hidden" id="pieEmpty">
+                    <div class="empty-icon" aria-hidden="true">🍩</div>
+                    <p class="empty-title">No positive payables yet</p>
+                    <p class="empty-text">The pie chart shows participants who need to pay (positive amounts). Negative balances are shown in the bar chart and records.</p>
+                  </div>
+                  <p class="chart-note" id="pieNote"></p>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- PANEL: History -->
+        <div class="panel" id="panel-history">
+          <section class="card">
+            <div class="card-header">
+              <div>
+                <p class="card-kicker">Current period</p>
+                <h2 class="card-title">Calculation history</h2>
+                <p class="card-subtitle">Submitted payable calculations for the selected period. Re-submitting updates the same record.</p>
+              </div>
+              <button type="button" class="btn btn-ghost btn-sm" id="btnRefreshHistory">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 7V12H15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 17V12H9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 12C20 14.5 18.8 16.8 16.8 18.2C14.8 19.6 12.2 20 9.8 19.3C7.4 18.6 5.5 16.8 4.6 14.5M4 12C4 9.5 5.2 7.2 7.2 5.8C9.2 4.4 11.8 4 14.2 4.7C16.6 5.4 18.5 7.2 19.4 9.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                <span>Refresh</span>
+              </button>
+            </div>
+            <div class="card-body">
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Nickname</th>
+                      <th>Present</th>
+                      <th>Already spent (₹)</th>
+                      <th>Final payable (₹)</th>
+                      <th>Calculated at</th>
+                    </tr>
+                  </thead>
+                  <tbody id="historyTableBody">
+                    <tr><td colspan="5" class="table-empty">Loading...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- PANEL: Previous periods -->
+        <div class="panel" id="panel-periods">
+          <section class="card">
+            <div class="card-header">
+              <div>
+                <p class="card-kicker">All periods</p>
+                <h2 class="card-title">Previous periods</h2>
+                <p class="card-subtitle">Open any saved period to view its data and calculation history. Each period is isolated.</p>
+              </div>
+              <button type="button" class="btn btn-ghost btn-sm" id="btnRefreshPeriods">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 7V12H15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 17V12H9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 12C20 14.5 18.8 16.8 16.8 18.2C14.8 19.6 12.2 20 9.8 19.3C7.4 18.6 5.5 16.8 4.6 14.5M4 12C4 9.5 5.2 7.2 7.2 5.8C9.2 4.4 11.8 4 14.2 4.7C16.6 5.4 18.5 7.2 19.4 9.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                <span>Refresh</span>
+              </button>
+            </div>
+            <div class="card-body">
+              <div class="period-list" id="periodList">
+                <div class="table-empty">Loading...</div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- PANEL: Participants -->
+        <div class="panel" id="panel-participants">
+          <section class="card">
+            <div class="card-header">
+              <div>
+                <p class="card-kicker">Current period</p>
+                <h2 class="card-title">Participant information</h2>
+                <p class="card-subtitle">Saved participants for this period. Shared attendance and expense data is read-only.</p>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Nickname</th>
+                      <th>Present (days + meals)</th>
+                      <th>Present (display)</th>
+                      <th>Already spent (₹)</th>
+                      <th>Payable status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="participantsInfoBody">
+                    <tr><td colspan="5" class="table-empty">Loading...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Result Modal -->
+  <div class="modal-overlay" id="resultModal" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="resultModalTitle">
+      <button class="modal-close" id="btnCloseModal" aria-label="Close">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+      <div class="modal-icon">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 12.5L11 14.5L15.5 10" stroke="#1F8F6A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="9" stroke="#1F8F6A" stroke-width="1.6"/></svg>
+      </div>
+      <p class="modal-eyebrow">Calculation saved</p>
+      <h2 class="modal-title" id="resultModalTitle">Your Final Payable</h2>
+      <div class="modal-amount-wrap">
+        <span class="modal-currency">₹</span>
+        <span class="modal-amount" id="modalAmount">0.00</span>
+      </div>
+      <p class="modal-message" id="modalMessage">This amount has been saved for this period.</p>
+      <div class="modal-details" id="modalDetails">
+        <!-- filled by JS -->
+      </div>
+      <button class="btn btn-primary btn-block" id="btnModalDone">Done</button>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <div class="page-loading" id="pageLoading">
+    <div class="loading-card">
+      <div class="spinner" aria-hidden="true"></div>
+      <p class="loading-text">Loading period data...</p>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/charts.js"></script>
+  <script src="/js/calculator.js"></script>
+</body>
+</html>
