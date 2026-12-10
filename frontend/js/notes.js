@@ -32,6 +32,7 @@
   let lastSavedFingerprint = '';
   let isCreating = false;
   let deleteTargetId = null;
+  let pendingDeletePassword = null;
   let createPromise = null; // tracks in-flight optimistic create
 
   function escapeHtml(str) {
@@ -430,8 +431,37 @@
     // Notes window already uses body.modal-open? not necessary but keeps scroll locked on small screens
     document.body.classList.add('modal-open');
   }
+
+  async function requestDeleteConfirm() {
+    const note = getActiveNote();
+    if (!note) return;
+    // Temp (unsaved) notes are local-only; keep existing behavior.
+    if (isTempId(note.id)) {
+      pendingDeletePassword = null;
+      openDeleteConfirm();
+      return;
+    }
+    const gate = window.FoodLedgerPasswordGate;
+    if (gate && typeof gate.requestDeletePassword === 'function') {
+      try {
+        await gate.requestDeletePassword(async (password) => {
+          pendingDeletePassword = password || null;
+          openDeleteConfirm();
+        });
+        return;
+      } catch (err) {
+        console.error(err);
+        showToast(err.message || 'Could not verify password.', 'error');
+        return;
+      }
+    }
+    pendingDeletePassword = null;
+    openDeleteConfirm();
+  }
+
   function closeDeleteConfirm() {
     deleteTargetId = null;
+    pendingDeletePassword = null;
     els.confirmModal.classList.remove('is-open');
     els.confirmModal.setAttribute('aria-hidden', 'true');
     // keep body locked only if another modal is open (history modal uses same class)
@@ -448,7 +478,7 @@
         // Not persisted yet; just remove locally.
         notes = notes.filter(n => n.id !== id);
       } else {
-        await api.deleteNote(id);
+        await api.deleteNote(id, pendingDeletePassword);
         notes = notes.filter(n => n.id !== id);
       }
       if (activeId === id) {
@@ -544,7 +574,7 @@
     });
     els.closeBtn.addEventListener('click', closeNotesWindow);
     els.addBtn.addEventListener('click', createNote);
-    els.deleteBtn.addEventListener('click', openDeleteConfirm);
+    els.deleteBtn.addEventListener('click', requestDeleteConfirm);
 
     els.title.addEventListener('input', () => {
       if (!activeId) return;

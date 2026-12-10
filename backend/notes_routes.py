@@ -2,14 +2,15 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Body, Depends, HTTPException
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from .database import get_db
 from .models import SharedNote
-from .schemas import MessageResponse, SharedNoteCreateRequest, SharedNoteOut, SharedNoteUpdateRequest
+from .schemas import DeleteHistoryRequest, MessageResponse, SharedNoteCreateRequest, SharedNoteOut, SharedNoteUpdateRequest
+from .password_utils import require_password_if_configured
 
 router = APIRouter(prefix="/api/notes", tags=["notes"])
 
@@ -94,7 +95,12 @@ def update_note(note_id: int, payload: SharedNoteUpdateRequest, db: Session = De
 
 
 @router.delete("/{note_id}", response_model=MessageResponse)
-def delete_note(note_id: int, db: Session = Depends(get_db)) -> MessageResponse:
+def delete_note(
+    note_id: int,
+    payload: DeleteHistoryRequest | None = Body(default=None),
+    db: Session = Depends(get_db),
+) -> MessageResponse:
+    require_password_if_configured(db, (payload.password if payload else None))
     note = db.get(SharedNote, note_id)
     if note is None:
         raise HTTPException(status_code=404, detail="Note not found")

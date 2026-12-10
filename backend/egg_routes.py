@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from decimal import Decimal, ROUND_HALF_UP
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Body, Depends, HTTPException
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session, selectinload
 from .database import get_db
 from .models import EggParticipant, EggPeriod
 from .schemas import (
+    DeleteHistoryRequest,
     EggCalculateResponse,
     EggParticipantOut,
     EggPeriodOut,
@@ -20,6 +21,7 @@ from .schemas import (
     EggRenameRequest,
     MessageResponse,
 )
+from .password_utils import require_password_if_configured
 
 router = APIRouter(prefix="/api/egg-periods", tags=["egg-management"])
 
@@ -220,7 +222,12 @@ def rename_egg_period(period_id: int, payload: EggRenameRequest, db: Session = D
 
 
 @router.delete("/{period_id}", response_model=MessageResponse)
-def delete_egg_period(period_id: int, db: Session = Depends(get_db)) -> MessageResponse:
+def delete_egg_period(
+    period_id: int,
+    payload: DeleteHistoryRequest | None = Body(default=None),
+    db: Session = Depends(get_db),
+) -> MessageResponse:
+    require_password_if_configured(db, (payload.password if payload else None))
     period = _get_period_or_404(db, period_id)
     db.delete(period)
     db.commit()

@@ -118,9 +118,35 @@
       });
     },
 
-    deletePeriod(periodId) {
+    getGlobalPasswordStatus() {
+      return request("/global-password/status");
+    },
+
+    setupGlobalPassword(payload) {
+      return request("/global-password/setup", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      });
+    },
+
+    changeGlobalPassword(payload) {
+      return request("/global-password/change", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      });
+    },
+
+    verifyGlobalPassword(password) {
+      return request("/global-password/verify", {
+        method: "POST",
+        body: JSON.stringify({ password }),
+      });
+    },
+
+    deletePeriod(periodId, password) {
       return request(`/periods/${encodeURIComponent(periodId)}`, {
         method: "DELETE",
+        body: JSON.stringify(password ? { password } : {}),
       });
     },
 
@@ -172,9 +198,10 @@
         body: JSON.stringify({ period_name: periodName }),
       });
     },
-    deleteEggPeriod(periodId) {
+    deleteEggPeriod(periodId, password) {
       return request(`/egg-periods/${encodeURIComponent(periodId)}`, {
         method: "DELETE",
+        body: JSON.stringify(password ? { password } : {}),
       });
     },
     calculateEggPeriod(periodId) {
@@ -202,9 +229,10 @@
         body: JSON.stringify(payload),
       });
     },
-    deleteNote(noteId) {
+    deleteNote(noteId, password) {
       return request(`/notes/${encodeURIComponent(noteId)}`, {
         method: "DELETE",
+        body: JSON.stringify(password ? { password } : {}),
       });
     },
   };

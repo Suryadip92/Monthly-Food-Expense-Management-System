@@ -6,7 +6,7 @@ from datetime import date
 from decimal import Decimal
 from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Body, Depends, HTTPException, Query
 from fastapi.responses import JSONResponse
 from sqlalchemy import func, select, text
 from sqlalchemy.exc import IntegrityError
@@ -27,6 +27,7 @@ from .models import Participant, PayableRecord, Period
 from .schemas import (
     CalculateRequest,
     CalculateResponse,
+    DeleteHistoryRequest,
     MessageResponse,
     ParticipantOut,
     PayableRecordOut,
@@ -36,6 +37,7 @@ from .schemas import (
     PeriodRenameRequest,
     PeriodSummaryOut,
 )
+from .password_utils import require_password_if_configured
 
 router = APIRouter(prefix="/api", tags=["foodledger"])
 
@@ -356,7 +358,12 @@ def rename_period(period_id: int, payload: PeriodRenameRequest, db: Session = De
 
 
 @router.delete("/periods/{period_id}", response_model=MessageResponse)
-def delete_period(period_id: int, db: Session = Depends(get_db)) -> MessageResponse:
+def delete_period(
+    period_id: int,
+    payload: DeleteHistoryRequest | None = Body(default=None),
+    db: Session = Depends(get_db),
+) -> MessageResponse:
+    require_password_if_configured(db, (payload.password if payload else None))
     period = _get_period_or_404(db, period_id)
     try:
         # Explicitly remove associated records for clarity; FK cascades also protect integrity.

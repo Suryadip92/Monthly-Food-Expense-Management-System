@@ -307,3 +307,47 @@ class SharedNoteOut(BaseModel):
     content: str
     created_at: datetime
     updated_at: datetime
+
+
+# ---------- Global delete-protection password ----------
+
+class GlobalPasswordStatusOut(BaseModel):
+    configured: bool
+    owner_name: Optional[str] = None
+
+
+class GlobalPasswordSetupRequest(BaseModel):
+    owner_name: str = Field(..., min_length=1, max_length=80)
+    password: str = Field(..., min_length=1, max_length=6)
+    confirm_password: str = Field(..., min_length=1, max_length=6)
+
+    @field_validator("owner_name")
+    @classmethod
+    def clean_owner_name(cls, v: str) -> str:
+        name = v.strip()
+        if not name:
+            raise ValueError("Name is required")
+        return name
+
+
+class GlobalPasswordChangeRequest(BaseModel):
+    previous_password: str = Field(..., min_length=1, max_length=6)
+    new_owner_name: str = Field(..., min_length=1, max_length=80)
+    new_password: str = Field(..., min_length=1, max_length=6)
+    confirm_new_password: str = Field(..., min_length=1, max_length=6)
+
+    @field_validator("new_owner_name")
+    @classmethod
+    def clean_new_owner_name(cls, v: str) -> str:
+        name = v.strip()
+        if not name:
+            raise ValueError("New name is required")
+        return name
+
+
+class PasswordVerifyRequest(BaseModel):
+    password: str = Field(..., min_length=1, max_length=6)
+
+
+class DeleteHistoryRequest(BaseModel):
+    password: Optional[str] = Field(default=None, max_length=6)

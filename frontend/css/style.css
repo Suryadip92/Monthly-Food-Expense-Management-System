@@ -2659,3 +2659,69 @@ img, svg, canvas { max-width: 100%; }
   .egg-results-summary { grid-template-columns: 1fr; }
   .remaining-eggs-value { font-size: 24px; }
 }
+
+/* Password settings */
+.header-pill-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+.password-settings-btn-header {
+  margin-left: 2px;
+  padding: 7px 12px;
+  font-size: 12px;
+}
+@media (max-width: 900px) {
+  .header-pill-stack { align-items: flex-start; }
+}
+
+.password-settings-btn {
+  appearance: none;
+  border: 1px solid #d6e7df;
+  background: #fbfffd;
+  color: #1f6a53;
+  border-radius: 999px;
+  padding: 9px 14px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(31, 95, 74, 0.05);
+  transition: background-color .16s ease, border-color .16s ease, transform .16s ease, box-shadow .16s ease;
+}
+.password-settings-btn:hover {
+  background: #f0faf6;
+  border-color: #b9dace;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 18px rgba(31, 95, 74, 0.08);
+}
+.password-settings-btn:focus-visible { outline: 2px solid rgba(31,143,106,0.35); outline-offset: 2px; }
+.password-settings-icon { display:inline-flex; align-items:center; justify-content:center; color:#1f8f6a; }
+.password-settings-note { margin: 0; font-size: 13px; color: #6a7f77; line-height: 1.5; }
+
+.password-settings-modal, .password-verify-modal { max-width: 560px; }
+.password-modal-icon { background: #edf8f3; color: #1f8f6a; border: 1px solid #d7ebe2; }
+.password-form { display: grid; gap: 12px; margin-top: 6px; text-align: left; }
+.password-form .field { margin: 0; }
+.password-owner-badge {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #f3faf7;
+  border: 1px solid #dceee7;
+  color: #355d50;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: left;
+}
+.password-verify-field { text-align: left; margin-top: 4px; }
+#passwordVerifyModal { z-index: 1210; }
+#passwordSettingsModal { z-index: 1210; }
+@media (max-width: 700px) {
+  .hero-password-row { align-items: flex-start; gap: 8px; }
+  .password-settings-note { width: 100%; }
+}

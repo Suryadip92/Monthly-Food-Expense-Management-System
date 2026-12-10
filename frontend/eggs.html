@@ -280,6 +280,29 @@
     </div>
   </div>
 
+  <!-- Password verify before delete -->
+  <div class="modal-overlay" id="passwordVerifyModal" aria-hidden="true">
+    <div class="modal modal-confirm password-verify-modal" role="dialog" aria-modal="true" aria-labelledby="passwordVerifyTitle">
+      <div class="confirm-icon password-modal-icon" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M7 10V8a5 5 0 0 1 10 0v2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><rect x="4.5" y="10" width="15" height="10.5" rx="2.5" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="15.25" r="1" fill="currentColor"/></svg>
+      </div>
+      <p class="modal-eyebrow">Password required</p>
+      <h2 class="modal-title modal-title-sm" id="passwordVerifyTitle">Enter Password</h2>
+      <p class="modal-message" id="passwordVerifyMessage">Enter the global password to continue with deletion.</p>
+      <div class="field password-verify-field">
+        <label class="label" for="passwordVerifyInput">Password <span class="req">*</span></label>
+        <input class="input" id="passwordVerifyInput" type="password" maxlength="6" autocomplete="off" placeholder="Enter password" />
+        <p class="field-error" id="passwordVerifyError" aria-live="polite"></p>
+      </div>
+      <div class="confirm-actions">
+        <button type="button" class="btn btn-ghost" id="btnCancelPasswordVerify">Cancel</button>
+        <button type="button" class="btn btn-primary" id="btnConfirmPasswordVerify">
+          <span class="btn-label">Continue</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Delete Confirm Modal -->
   <div class="modal-overlay" id="eggDeleteModal" aria-hidden="true">
     <div class="modal modal-confirm" role="dialog" aria-modal="true" aria-labelledby="eggDeleteTitle">
@@ -299,6 +322,7 @@
   <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
 
   <script src="/js/api.js"></script>
+  <script src="/js/password-gate.js"></script>
   <script src="/js/eggs.js"></script>
 </body>
 </html>

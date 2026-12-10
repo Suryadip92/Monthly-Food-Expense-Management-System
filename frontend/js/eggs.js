@@ -8,6 +8,7 @@
   let currentPeriodId = null; // null = new history
   let periodsCache = [];
   let pendingDeleteId = null;
+  let pendingDeletePassword = null;
 
   function $(id) { return document.getElementById(id); }
   function escapeHtml(str) {
@@ -378,8 +379,29 @@
     $("eggDeleteModal").setAttribute('aria-hidden', 'false');
     document.body.classList.add('modal-open');
   }
+
+  async function requestDeleteEgg(period) {
+    const gate = window.FoodLedgerPasswordGate;
+    if (gate && typeof gate.requestDeletePassword === 'function') {
+      try {
+        await gate.requestDeletePassword(async (password) => {
+          pendingDeletePassword = password || null;
+          openDeleteModal(period);
+        });
+        return;
+      } catch (err) {
+        console.error(err);
+        showToast(err.message || 'Could not verify password.', 'error');
+        return;
+      }
+    }
+    pendingDeletePassword = null;
+    openDeleteModal(period);
+  }
+
   function closeDeleteModal() {
     pendingDeleteId = null;
+    pendingDeletePassword = null;
     $("eggDeleteModal").classList.remove('is-open');
     $("eggDeleteModal").setAttribute('aria-hidden', 'true');
     if (!$("eggHistoryModal").classList.contains('is-open')) document.body.classList.remove('modal-open');
@@ -474,7 +496,7 @@
     list.querySelectorAll('[data-egg-delete-btn]').forEach(btn => btn.addEventListener('click', () => {
       const id = Number(btn.getAttribute('data-egg-delete-btn'));
       const p = periodsCache.find(x => x.id === id);
-      if (p) openDeleteModal(p);
+      if (p) requestDeleteEgg(p);
     }));
   }
 
@@ -498,7 +520,7 @@
     const btn = $("btnConfirmEggDelete");
     btn.disabled = true; btn.textContent = 'Deleting...';
     try {
-      await api.deleteEggPeriod(pendingDeleteId);
+      await api.deleteEggPeriod(pendingDeleteId, pendingDeletePassword);
       if (currentPeriodId === pendingDeleteId) resetForm();
       closeDeleteModal();
       showToast('Egg history deleted.', 'success');

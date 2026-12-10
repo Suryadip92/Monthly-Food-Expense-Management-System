@@ -49,10 +49,18 @@
           </span>
           <span>History</span>
         </button>
-        <span class="header-pill">
-          <span class="pill-dot"></span>
-          Monthly expense, settled fairly
-        </span>
+        <div class="header-pill-stack">
+          <span class="header-pill">
+            <span class="pill-dot"></span>
+            Monthly expense, settled fairly
+          </span>
+          <button type="button" class="password-settings-btn password-settings-btn-header" id="btnOpenPasswordSettings" aria-haspopup="dialog" aria-controls="passwordSettingsModal">
+            <span class="password-settings-icon" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M7 10V8a5 5 0 0 1 10 0v2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><rect x="4.5" y="10" width="15" height="10.5" rx="2.5" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="15.25" r="1" fill="currentColor"/></svg>
+            </span>
+            <span id="passwordSettingsBtnLabel">Set Password</span>
+          </button>
+        </div>
       </div>
     </div>
   </header>
@@ -408,6 +416,73 @@
     </div>
   </div>
 
+  <!-- Password setup/change modal -->
+  <div class="modal-overlay" id="passwordSettingsModal" aria-hidden="true">
+    <div class="modal modal-confirm password-settings-modal" role="dialog" aria-modal="true" aria-labelledby="passwordSettingsTitle">
+      <div class="confirm-icon password-modal-icon" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M7 10V8a5 5 0 0 1 10 0v2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><rect x="4.5" y="10" width="15" height="10.5" rx="2.5" stroke="currentColor" stroke-width="1.7"/><path d="M12 14v2.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      </div>
+      <p class="modal-eyebrow" id="passwordSettingsEyebrow">Global protection</p>
+      <h2 class="modal-title modal-title-sm" id="passwordSettingsTitle">Set Password</h2>
+      <p class="modal-message" id="passwordSettingsMessage">Set a global password to protect history deletion across Food Management, Egg Management, and Notes.</p>
+      <div class="password-owner-badge hidden" id="passwordCurrentOwnerBadge"></div>
+
+      <form id="passwordSettingsForm" class="password-form" novalidate>
+        <div class="field hidden" id="passwordPrevWrap">
+          <label class="label" for="passwordPrevInput">Previous password <span class="req">*</span></label>
+          <input class="input" id="passwordPrevInput" type="password" maxlength="6" autocomplete="off" placeholder="Enter previous password" />
+          <p class="field-error" id="err-passwordPrev" aria-live="polite"></p>
+        </div>
+        <div class="field">
+          <label class="label" for="passwordOwnerInput" id="passwordOwnerLabel">Your name <span class="req">*</span></label>
+          <input class="input" id="passwordOwnerInput" type="text" maxlength="80" placeholder="Enter your name" />
+          <p class="field-error" id="err-passwordOwner" aria-live="polite"></p>
+        </div>
+        <div class="field">
+          <label class="label" for="passwordNewInput" id="passwordNewLabel">Password <span class="req">*</span></label>
+          <input class="input" id="passwordNewInput" type="password" maxlength="6" autocomplete="off" placeholder="Max 6 characters" />
+          <p class="field-hint">Only English letters and numbers. Max 6 characters. No spaces or special characters.</p>
+          <p class="field-error" id="err-passwordNew" aria-live="polite"></p>
+        </div>
+        <div class="field">
+          <label class="label" for="passwordConfirmInput" id="passwordConfirmLabel">Confirm password <span class="req">*</span></label>
+          <input class="input" id="passwordConfirmInput" type="password" maxlength="6" autocomplete="off" placeholder="Re-enter password" />
+          <p class="field-error" id="err-passwordConfirm" aria-live="polite"></p>
+        </div>
+        <p class="form-error-general" id="passwordSettingsGeneralError" aria-live="polite"></p>
+        <div class="confirm-actions">
+          <button type="button" class="btn btn-ghost" id="btnCancelPasswordSettings">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btnSavePasswordSettings">
+            <span class="btn-label">Save Password</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Password verify before delete -->
+  <div class="modal-overlay" id="passwordVerifyModal" aria-hidden="true">
+    <div class="modal modal-confirm password-verify-modal" role="dialog" aria-modal="true" aria-labelledby="passwordVerifyTitle">
+      <div class="confirm-icon password-modal-icon" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M7 10V8a5 5 0 0 1 10 0v2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><rect x="4.5" y="10" width="15" height="10.5" rx="2.5" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="15.25" r="1" fill="currentColor"/></svg>
+      </div>
+      <p class="modal-eyebrow">Password required</p>
+      <h2 class="modal-title modal-title-sm" id="passwordVerifyTitle">Enter Password</h2>
+      <p class="modal-message" id="passwordVerifyMessage">Enter the global password to continue with deletion.</p>
+      <div class="field password-verify-field">
+        <label class="label" for="passwordVerifyInput">Password <span class="req">*</span></label>
+        <input class="input" id="passwordVerifyInput" type="password" maxlength="6" autocomplete="off" placeholder="Enter password" />
+        <p class="field-error" id="passwordVerifyError" aria-live="polite"></p>
+      </div>
+      <div class="confirm-actions">
+        <button type="button" class="btn btn-ghost" id="btnCancelPasswordVerify">Cancel</button>
+        <button type="button" class="btn btn-primary" id="btnConfirmPasswordVerify">
+          <span class="btn-label">Continue</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Notes delete confirmation -->
   <div class="modal-overlay" id="noteDeleteConfirmModal" aria-hidden="true">
     <div class="modal modal-confirm" role="dialog" aria-modal="true" aria-labelledby="noteDeleteConfirmTitle">
@@ -429,6 +504,8 @@
   <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
 
   <script src="/js/api.js"></script>
+  <script src="/js/password-gate.js"></script>
+  <script src="/js/password-settings.js"></script>
   <script src="/js/setup.js"></script>
   <script src="/js/notes.js"></script>
 </body>

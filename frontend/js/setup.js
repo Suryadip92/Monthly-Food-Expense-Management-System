@@ -897,6 +897,7 @@
   let historyItems = [];
   let pendingDeletePeriodId = null;
   let pendingDeleteButton = null;
+  let pendingDeletePassword = null;
 
   function openModal(modal) {
     if (!modal) return;
@@ -1095,9 +1096,30 @@
     openModal(deleteConfirmModal);
   }
 
+  async function requestDeleteConfirm(periodId) {
+    const gate = window.FoodLedgerPasswordGate;
+    const open = () => openDeleteConfirm(periodId);
+    if (gate && typeof gate.requestDeletePassword === 'function') {
+      try {
+        await gate.requestDeletePassword(async (password) => {
+          pendingDeletePassword = password || null;
+          open();
+        });
+        return;
+      } catch (err) {
+        console.error(err);
+        showToast(err.message || 'Could not verify password.', 'error');
+        return;
+      }
+    }
+    pendingDeletePassword = null;
+    open();
+  }
+
   function closeDeleteConfirm() {
     pendingDeletePeriodId = null;
     pendingDeleteButton = null;
+    pendingDeletePassword = null;
     closeModal(deleteConfirmModal);
   }
 
@@ -1110,7 +1132,7 @@
     const btn = $("btnConfirmDelete");
     setButtonLoading(btn, true, "Deleting...");
     try {
-      await api.deletePeriod(periodId);
+      await api.deletePeriod(periodId, pendingDeletePassword);
       historyItems = historyItems.filter((p) => p.id !== periodId);
       renderHistoryList();
       closeDeleteConfirm();
@@ -1182,7 +1204,7 @@
       } else if (action === "delete") {
         e.preventDefault();
         e.stopPropagation();
-        openDeleteConfirm(periodId);
+        requestDeleteConfirm(periodId);
       } else if (action === "save-rename") {
         e.preventDefault();
         saveRename(periodId, btn);
