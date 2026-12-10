@@ -19,6 +19,7 @@ load_dotenv(Path(__file__).resolve().parent / ".env")
 from .database import Base, engine  # noqa: E402
 from .routes import health_response, router  # noqa: E402
 from .egg_routes import router as egg_router  # noqa: E402
+from .notes_routes import router as notes_router  # noqa: E402
 
 app = FastAPI(
     title="FoodLedger API",
@@ -48,6 +49,7 @@ app.add_middleware(
 
 app.include_router(router)
 app.include_router(egg_router)
+app.include_router(notes_router)
 
 
 @app.get("/health", include_in_schema=False)
@@ -75,6 +77,8 @@ def _ensure_schema_updates() -> None:
         # Egg tables may be created by create_all(); enforce RLS idempotently.
         conn.execute(text("ALTER TABLE IF EXISTS public.egg_periods ENABLE ROW LEVEL SECURITY"))
         conn.execute(text("ALTER TABLE IF EXISTS public.egg_participants ENABLE ROW LEVEL SECURITY"))
+        # Ensure Notes table also has RLS enabled (same security posture as existing tables).
+        conn.execute(text("ALTER TABLE IF EXISTS public.shared_notes ENABLE ROW LEVEL SECURITY"))
 
 
 @app.on_event("startup")

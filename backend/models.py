@@ -149,3 +149,20 @@ class EggParticipant(Base):
     )
 
     period: Mapped[EggPeriod] = relationship("EggPeriod", back_populates="participants")
+
+
+class SharedNote(Base):
+    __tablename__ = "shared_notes"
+    __table_args__ = (
+        CheckConstraint("char_length(trim(title)) > 0", name="ck_shared_notes_title_not_empty"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    title: Mapped[str] = mapped_column(String(120), nullable=False)
+    content: Mapped[str] = mapped_column(String, nullable=False, default="")
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False
+    )

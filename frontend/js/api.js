@@ -182,6 +182,31 @@
         method: "POST",
       });
     },
+
+    // ---------- Shared Notes ----------
+    listNotes() {
+      return request("/notes");
+    },
+    createNote(payload = {}) {
+      return request("/notes", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      });
+    },
+    getNote(noteId) {
+      return request(`/notes/${encodeURIComponent(noteId)}`);
+    },
+    updateNote(noteId, payload) {
+      return request(`/notes/${encodeURIComponent(noteId)}`, {
+        method: "PUT",
+        body: JSON.stringify(payload),
+      });
+    },
+    deleteNote(noteId) {
+      return request(`/notes/${encodeURIComponent(noteId)}`, {
+        method: "DELETE",
+      });
+    },
   };
 
   window.FoodLedgerApi = api;

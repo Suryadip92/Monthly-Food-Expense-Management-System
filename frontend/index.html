@@ -58,13 +58,30 @@
   </header>
 
   <main class="container setup-main">
-    <section class="hero-block">
-      <p class="eyebrow">Monthly Food Expense Management</p>
-      <h1 class="hero-title">Split the month.<br><span class="text-soft">Settle it fairly.</span></h1>
-      <p class="hero-subtitle">
-        FoodLedger calculates each person's payable amount using real attendance and shared expenses.
-        Create a period once, and everyone can join it with the same date range.
-      </p>
+    <section class="hero-block hero-block-with-notes">
+      <div class="hero-copy">
+        <p class="eyebrow">Monthly Food Expense Management</p>
+        <h1 class="hero-title">Split the month.<br><span class="text-soft">Settle it fairly.</span></h1>
+        <p class="hero-subtitle">
+          FoodLedger calculates each person's payable amount using real attendance and shared expenses.
+          Create a period once, and everyone can join it with the same date range.
+        </p>
+      </div>
+      <div class="hero-notes-cta">
+        <button type="button" class="notes-launch-btn" id="btnOpenNotes" aria-haspopup="dialog" aria-controls="notesModal" aria-expanded="false">
+          <span class="notes-launch-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M7 3.75H14.25L19.25 8.75V20.25H7C5.75736 20.25 4.75 19.2426 4.75 18V6C4.75 4.75736 5.75736 3.75 7 3.75Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+              <path d="M14 3.75V8.75H19.25" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+              <path d="M8.5 12H15.5M8.5 15.5H13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span class="notes-launch-text">
+            <span class="notes-launch-title">Notes</span>
+            <span class="notes-launch-sub">Shared for everyone</span>
+          </span>
+        </button>
+      </div>
     </section>
 
     <section class="setup-card card">
@@ -339,9 +356,80 @@
     </div>
   </div>
 
+  <!-- Notes Floating Window -->
+  <div class="notes-float" id="notesModal" aria-hidden="true">
+    <div class="notes-panel" role="dialog" aria-modal="true" aria-labelledby="notesTitle">
+      <div class="notes-panel-head">
+        <div class="notes-panel-title-wrap">
+          <p class="notes-panel-eyebrow">Global shared notes</p>
+          <h2 class="notes-panel-title" id="notesTitle">Notes</h2>
+        </div>
+        <div class="notes-panel-actions">
+          <button type="button" class="icon-btn notes-icon-btn" id="btnAddNote" aria-label="Create new note" title="Create new note">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5V19M5 12H19" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          </button>
+          <button type="button" class="icon-btn notes-icon-btn" id="btnCloseNotes" aria-label="Close notes" title="Close">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="notes-panel-body">
+        <aside class="notes-list-pane">
+          <div class="notes-list-head">
+            <span class="notes-list-label">All notes</span>
+            <span class="notes-list-count" id="notesCount">0</span>
+          </div>
+          <div class="notes-list" id="notesList" aria-live="polite">
+            <div class="notes-empty">No notes yet.</div>
+          </div>
+        </aside>
+
+        <section class="notes-editor-pane">
+          <div class="notes-editor-top">
+            <div class="field notes-title-field">
+              <label class="label notes-label" for="noteTitleInput">Title</label>
+              <input class="input notes-title-input" id="noteTitleInput" type="text" maxlength="120" placeholder="Untitled 1" disabled />
+            </div>
+            <div class="notes-save-status" id="notesSaveStatus" aria-live="polite">Select or create a note</div>
+          </div>
+          <div class="field notes-content-field">
+            <label class="label notes-label" for="noteContentInput">Note</label>
+            <textarea class="input notes-content-input" id="noteContentInput" placeholder="Write your note here..." disabled></textarea>
+          </div>
+          <div class="notes-editor-footer">
+            <p class="notes-shared-hint">Shared globally. Everyone can view and edit.</p>
+            <button type="button" class="btn btn-ghost btn-sm notes-delete-btn" id="btnDeleteNote" disabled>
+              <span>Delete</span>
+            </button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notes delete confirmation -->
+  <div class="modal-overlay" id="noteDeleteConfirmModal" aria-hidden="true">
+    <div class="modal modal-confirm" role="dialog" aria-modal="true" aria-labelledby="noteDeleteConfirmTitle">
+      <div class="confirm-icon" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 8V12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="16" r="1" fill="currentColor"/><path d="M10.3 4.5L2.4 18.5C1.7 19.8 2.6 21.3 4.1 21.3H19.9C21.4 21.3 22.3 19.8 21.6 18.5L13.7 4.5C12.9 3.2 11.1 3.2 10.3 4.5Z" stroke="currentColor" stroke-width="1.5"/></svg>
+      </div>
+      <p class="modal-eyebrow modal-eyebrow-danger">Confirm deletion</p>
+      <h2 class="modal-title modal-title-sm" id="noteDeleteConfirmTitle">Delete Note?</h2>
+      <p class="modal-message" id="noteDeleteConfirmMessage">Are you sure you want to delete this note? This action cannot be undone.</p>
+      <div class="confirm-actions">
+        <button type="button" class="btn btn-ghost" id="btnCancelNoteDelete">Cancel</button>
+        <button type="button" class="btn btn-danger" id="btnConfirmNoteDelete">
+          <span class="btn-label">Yes, delete</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
 
   <script src="/js/api.js"></script>
   <script src="/js/setup.js"></script>
+  <script src="/js/notes.js"></script>
 </body>
 </html>

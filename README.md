@@ -26,6 +26,17 @@ The backend is built with FastAPI and SQLAlchemy, and data is stored in a Postgr
 - Separate egg history: list, open, rename, and delete egg records.
 - Individual payable calculation based on actual eggs consumed.
 
+### Global Shared Notes
+- Globally shared Notes accessible from the FoodLedger home page (available to everyone using the app).
+- Create unlimited notes.
+- Automatic default naming for new notes (`Untitled 1`, `Untitled 2`, etc.).
+- Edit note content and rename existing notes.
+- Changes are automatically saved to the database (with save status feedback in the UI).
+- Delete notes with a confirmation step.
+- View previously created notes and reopen saved content.
+- Notes persist after page reloads.
+- Shared-note behavior: all users can view and modify the same notes (updates are visible after refresh/reopen).
+
 ## Technology Stack
 
 | Layer | Technologies |
@@ -160,9 +171,17 @@ The app uses PostgreSQL tables managed through SQLAlchemy models.
 - One `egg_period` has many `egg_participants`.
 - Deleting an egg period cascades to related egg participants only.
 
+### Notes Table
+- `shared_notes` ? Stores globally shared notes (`title`, `content`, `created_at`, `updated_at`).
+
+**Notes behavior (technical)**
+- Notes are stored in the shared `shared_notes` table (not per-user/private notes).
+- The Notes UI uses the backend Notes API; persistence is handled server-side through FastAPI + SQLAlchemy.
+
 ### RLS (Row Level Security) Note
-- The project enables RLS on the Food and Egg tables (`periods`, `participants`, `payable_records`, `egg_periods`, `egg_participants`).
-- The current project does **not** define permissive RLS policies for end-user table access.
+- The project enables RLS on the Food, Egg, and Notes tables (`periods`, `participants`, `payable_records`, `egg_periods`, `egg_participants`, `shared_notes`).
+- The current project does **not** define permissive RLS policies for end-user table access on these tables.
+- `TRUNCATE`, `REFERENCES`, and `TRIGGER` privileges are revoked from `anon` and `authenticated` on `public.shared_notes` (6 revocations total). Existing table permissions/RLS configurations were preserved.
 - The backend connects directly to PostgreSQL using the configured database credentials (SQLAlchemy/`psycopg`) as a server-side application connection. Because of this architecture, database access control is enforced by the backend/application logic rather than Supabase per-user RLS policies.
 
 ## API Documentation
@@ -202,6 +221,15 @@ FastAPI interactive docs are available at `/docs` (Swagger UI) and `/openapi.jso
 | DELETE | `/api/egg-periods/{period_id}` | Delete egg history |
 | POST | `/api/egg-periods/{period_id}/calculate` | Calculate/store egg payable amounts |
 
+### Notes APIs (`/api/notes`)
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/notes` | List all shared notes |
+| POST | `/api/notes` | Create a new shared note (auto-default title if omitted) |
+| GET | `/api/notes/{note_id}` | Get a single shared note |
+| PUT | `/api/notes/{note_id}` | Update a note title/content |
+| DELETE | `/api/notes/{note_id}` | Delete a note |
+
 ## Security
 
 - Store secrets in a local `.env` file (see `.env.example`).
@@ -209,9 +237,15 @@ FastAPI interactive docs are available at `/docs` (Swagger UI) and `/openapi.jso
 - `.gitignore` is configured to ignore `.env` files, virtual environments, caches, logs, and local files.
 - The frontend calls the backend API; database credentials are used server-side only.
 
+## Recent UI / UX Improvements (Implemented)
+- Added a Notes modal/window on the home page for managing global shared notes.
+- Added a delete-confirmation step before deleting a note (separate from the existing Food/Egg history delete flows).
+- Improved Notes interaction responsiveness (faster note creation/opening flow in the UI) while keeping server-side persistence.
+
 ## Notes
 
 - Food and Egg histories are separate features and separate tables.
+- Notes are a separate global shared feature (separate `shared_notes` table and Notes API).
 - Calculations are validated/computed on the backend.
 - This project currently has no automated test suite in the repository; API behavior can be verified manually or via local scripts.
 
